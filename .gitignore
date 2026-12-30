@@ -1,0 +1,22 @@
+# 构建输出
+dist/
+bin/
+obj/
+
+# 编译产物
+*.exe
+*.dll
+*.pdb
+
+# 日志与本地配置
+*.log
+settings.ini
+
+# 开发环境文件
+.vs/
+*.user
+*.suo
+
+# 系统文件
+Thumbs.db
+Desktop.ini

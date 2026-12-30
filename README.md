@@ -1,109 +1,120 @@
-# Visio 一键高分辨率导出插件（Visio Quick Export）
+# Visio 一键导出（Visio Quick Export）
 
-面向 Microsoft Visio（桌面版）的轻量级纯 C# COM 加载项，用于一键将当前选中图形或整页画布按推荐出版/科研参数导出为 **TIFF / PNG / JPG**，并支持自定义导出路径与参数持久化。
+Visio 一键导出是面向 Microsoft Visio 桌面版的 COM 加载项，可将当前选中图形或整页画布导出为 TIFF、PNG 或 JPG。插件编译为单个 DLL，仅写入当前用户注册表（HKCU），无需管理员权限，不依赖 VSTO 或 VBA 宏。
 
-## 核心特性
+## 功能说明
 
-- **零依赖纯 C# COM 架构**：使用 Windows 自带 `.NET Framework 4.x csc.exe` 编译为单个 DLL，**不依赖 VSTO 运行时、不需要 VBA 宏模具（`.vssm`）、无需开启 `AccessVBOM`、无需配置 Trusted Location**，且全程仅写 `HKCU` 注册表（免管理员权限）。
-- **智能选区 / 整页识别**：
-  - 画布有选中图形时：仅导出所选图形，**紧贴选区边界无多余白边**；
-  - 未选中任何图形时：导出当前页全部图形外接范围。
-- **开箱即用的推荐导出规格**：
-  - 分辨率：**600 DPI**（可在设置面板调整为 300 / 600 / 1200 或 72–2400 任意整数）
-  - 色彩深度：**24 位真彩色**
-  - **TIFF**：默认 **LZW 无损压缩**（适合学术论文投稿与高保真归档）
-  - **PNG**：24 位无损位图（默认白底兼容性最佳，可选开启透明背景）
-  - **JPG**：默认质量 **95%**
-- **灵活的导出路径管理**：
-  - **固定导出目录（默认）**：统一输出到你设定的目标文件夹（初始默认桌面），在功能区点“导出设置”随时更换；
-  - **文档同目录优先**：本地已保存 `.vsdx` 导出至同目录，未保存文档或 OneDrive/SharePoint 云路径自动回退到设定目录；
-  - **每次导出询问**：弹出标准保存对话框确认路径与文件名。
-- **快捷输入文件名与防覆盖**：点击导出后默认弹出简洁文件名输入框（自动显示当前识别的是「选区」还是「整页」、导出目录与 DPI，预填推荐名并全选，直接键入新名称回车即可，遇到重名自动二次确认防误覆盖）；也可在「导出设置」中关闭弹窗改为全自动命名（`<文档名>_<页名>_<HHMMSS>.<ext>`）。
-- **与其他插件和平共存**：独立注册在 `HKCU\Software\Microsoft\Visio\Addins\VisioQuickExport.Addin`，与“Visio流程图部落”等既有插件互不干扰。
+- 导出格式：TIFF（`.tif`）、PNG（`.png`）、JPG（`.jpg`）。
+- 导出范围：存在选中图形时导出选区，按选区外接范围裁剪，无多余白边；未选中图形时导出当前页全部图形。
+- 导出规格：默认 600 DPI、24 位真彩色；DPI 可在 72 至 2400 之间调整（预设 300 / 600 / 1200）；TIFF 默认 LZW 无损压缩，可切换为无压缩；JPG 默认质量 95，可设置 1 至 100；PNG 默认白底，可开启透明背景。
+- 文件名：默认在导出前显示文件名输入窗口，列出导出范围、格式、DPI 与保存目录，可临时更改目录，按回车确认导出；目标文件已存在时要求确认覆盖。关闭该选项后按 `<文档名>_<页名>_<HHMMSS>.<扩展名>` 自动命名，重名时依次追加 `_2` 至 `_999`。
+- 导出路径：
+  - 固定导出目录（默认）：导出到设定目录，初始为当前用户桌面。
+  - 文档同目录优先：已保存到本地的文档导出到所在目录；未保存文档或 http/https 路径回退到设定目录。
+  - 每次询问路径：每次导出时通过保存对话框选择保存位置与文件名。
+- 导出后行为：可开启成功提示（显示导出范围、格式、DPI 与输出路径），可设置在资源管理器中定位输出文件。
+- 与其他加载项相互独立：插件的 COM 与 Visio 加载项注册项位于当前用户注册表的独立键下，不修改其他 Visio 加载项。
 
----
+## 安装
 
-## 安装与升级
+安装或升级前请关闭所有 Visio 窗口。
 
-> 安装前建议先关闭正在运行的 Visio（避免 DLL 被占用）。
+### 图形化安装包
 
-在 PowerShell 中进入项目目录后执行：
+运行 `VisioQuickExport-Setup-v1.0.0.exe` 并按界面提示完成安装。安装程序为单文件自包含程序，将 `VisioQuickExport.Addin.dll` 与 `Uninstall.exe` 部署到 `%LOCALAPPDATA%\VisioQuickExport\`，写入当前用户的 COM 注册项、Visio 加载项注册项与 Windows 卸载入口。安装过程不需要管理员权限。
+
+| 参数 | 说明 |
+| --- | --- |
+| 无参数 | 启动图形化安装或升级向导 |
+| `/S` 或 `--silent` | 静默安装。成功返回 0；因 Visio 占用文件而失败返回 2 |
+| `--uninstall` | 启动图形化卸载界面，可选择保留 `settings.ini` |
+| `--uninstall --silent` 或 `/S --uninstall` | 静默卸载 |
+| `--keep-settings` | 与静默卸载配合，保留 `settings.ini` |
+
+升级安装保留已有的 `settings.ini`，仅在配置文件不存在时写入默认配置。
+
+### 脚本安装
+
+脚本安装从源码编译并部署插件，需要 .NET Framework 4.x 与已安装的 Microsoft Visio（用于提供 GAC 中的 `OFFICE.dll` 与 `extensibility.dll`）。
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1
-```
-
-可选参数：
-
-```powershell
-# 安装同时预设默认导出目录（不改变已有配置的其他项）
 powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -OutputFolder "D:\Figures"
-
-# 重新安装并将 settings.ini 重置为推荐默认值
 powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -ResetSettings
 ```
 
-安装脚本会自动完成编译、部署至 `%LOCALAPPDATA%\VisioQuickExport\VisioQuickExport.Addin.dll` 及当前用户注册表写入，支持反复运行实现幂等升级。
+`install.ps1` 调用系统自带的 `csc.exe` 编译 `VisioQuickExport.Addin.dll`，部署到 `%LOCALAPPDATA%\VisioQuickExport\`，写入 HKCU 注册项，并清理旧版本遗留的 `.vssm` 文件与 Trusted Locations 项。脚本可重复执行。`-OutputFolder` 用于首次安装时设定默认导出目录，或在已有配置时仅更新 `OutputFolder`；`-ResetSettings` 将 `settings.ini` 重置为默认配置。
 
----
+## 使用
 
-## 使用说明
+1. 启动或重启 Microsoft Visio，打开或新建绘图。
+2. 在功能区选择「一键导出」选项卡。
+   - 「导出 TIFF」「导出 PNG」「导出 JPG」：选中图形时导出选区，未选中时导出当前页。
+   - 「导出设置」：设置路径策略、目标或回退目录、文件名弹窗、DPI、TIFF 压缩方式、JPG 质量、PNG 透明背景、成功提示与资源管理器定位。保存后即时生效。
+   - 「打开目录」：在资源管理器中打开当前生效的导出目录。
+3. 可将按钮添加到快速访问工具栏：右键单击按钮，选择「添加到快速访问工具栏」。
 
-1. 启动（或重启）Microsoft Visio，打开或新建任意绘图；
-2. 点击顶部功能区的 **“一键导出”** 选项卡：
-   - **导出 TIFF / 导出 PNG / 导出 JPG**：选中需要导出的图形后点击即只导出选区；点击空白处取消选中后点击即导出当前整页。
-   - **导出设置**：打开配置面板，可修改导出路径模式、设定目录、DPI、TIFF 压缩方式、JPG 质量、PNG 透明背景、是否弹出成功提示框及是否在资源管理器中定位文件。保存后即时生效，持久化于 `%LOCALAPPDATA%\VisioQuickExport\settings.ini`。
-   - **打开目录**：一键在资源管理器中打开当前生效的输出目录。
-3. **固定到快速访问工具栏（QAT）**：右键点击任意导出按钮 → 选择 **“添加到快速访问工具栏”**，之后无需切页签即可在 Visio 窗口左上角随时一键导出。
-
----
+配置保存于 `%LOCALAPPDATA%\VisioQuickExport\settings.ini`。运行日志写入同目录的 `addin.log`，日志超过 200 KB 时在下次写入前清空。
 
 ## 卸载
 
-关闭所有 Visio 窗口后运行：
+图形化安装的版本可在 Windows 设置的应用列表或控制面板中找到「Visio 一键导出」执行卸载，也可运行：
+
+```powershell
+& "$env:LOCALAPPDATA\VisioQuickExport\Uninstall.exe" --uninstall
+```
+
+图形化卸载界面提供保留 `settings.ini` 的选项。
+
+脚本安装的版本运行：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\uninstall.ps1
-```
-
-若希望卸载时保留 `settings.ini` 配置以便日后重装：
-
-```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\uninstall.ps1 -KeepSettings
 ```
 
-卸载脚本仅删除本插件自身的 `HKCU` 注册表项与 `%LOCALAPPDATA%\VisioQuickExport` 目录，不会影响 Visio 其他设置或第三方插件。
+卸载仅删除插件自身的 COM 与 Visio 加载项注册项以及 `%LOCALAPPDATA%\VisioQuickExport\` 目录（指定 `-KeepSettings` 时保留 `settings.ini`），不影响 Visio 其他设置或第三方加载项。
 
----
+## 从源码构建
+
+需要 Windows、.NET Framework 4.x 与已安装的 Microsoft Visio。在仓库根目录执行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\build-release.ps1
+```
+
+脚本先编译 `VisioQuickExport.Addin.dll`，再将其作为嵌入资源写入安装程序，生成 `VisioQuickExport-Setup-v1.0.0.exe`。
+
+## 常见问题
+
+- 功能区未显示「一键导出」：在 Visio 中选择「文件 → 选项 → 加载项」，底部「管理」选择「COM 加载项」并点击「转到」，确认「Visio 一键导出」已勾选。若加载项曾被禁用，重新安装或运行 `scripts\install.ps1` 恢复 `LoadBehavior` 后重启 Visio。日志位于 `%LOCALAPPDATA%\VisioQuickExport\addin.log`。
+- 导出时报错误 920：画布或选区在所选 DPI 下的像素尺寸超出 Visio 栅格导出上限。可在「导出设置」中降低 DPI（例如由 600 调整为 300），或缩小导出范围后重试。
+- 选区导出提示剪贴板被占用：选区导出通过隐藏临时文档复制粘贴实现裁剪，过程会占用系统剪贴板并覆盖原有内容。复制最多重试 10 次，粘贴最多重试 20 次，间隔 100 毫秒。仍然失败时，请暂停剪贴板历史或同步工具后重试。
+- 修改功能区按钮或文案：编辑 `src\ribbon.xml` 后重新构建或运行 `scripts\install.ps1` 安装。
 
 ## 目录结构
 
 ```text
 visio-quick-export/
 ├── src/
-│   ├── VisioQuickExportAddin.cs   # COM 加载项入口（IDTExtensibility2 + IRibbonExtensibility）与按钮回调
-│   ├── ExportEngine.cs            # 导出引擎（选区裁剪、栅格配置、路径解析、Error 920 处理）
-│   ├── ExportSettings.cs          # settings.ini 配置读写与推荐默认值
-│   ├── SettingsForm.cs            # WinForms 导出设置窗口
-│   ├── FileNamePromptForm.cs      # WinForms 快捷文件名输入窗口
-│   └── ribbon.xml                 # 功能区 RibbonX 定义（编译时嵌入 DLL）
+│   ├── VisioQuickExportAddin.cs    COM 加载项入口与功能区回调
+│   ├── ExportEngine.cs             导出引擎与选区裁剪
+│   ├── ExportSettings.cs           settings.ini 读写与默认配置
+│   ├── SettingsForm.cs             导出设置窗口
+│   ├── FileNamePromptForm.cs       文件名输入窗口
+│   ├── ribbon.xml                  功能区定义
+│   └── Installer/                  图形化安装与卸载程序
 ├── scripts/
-│   ├── install.ps1                # 一键编译、部署与 HKCU 注册（幂等）
-│   └── uninstall.ps1              # 卸载脚本
+│   ├── build-release.ps1           构建安装包
+│   ├── install.ps1                 脚本安装
+│   └── uninstall.ps1               脚本卸载
+├── docs/
+│   └── RELEASE_NOTES.md            v1.0.0 发布说明
+├── CHANGELOG.md
+├── LICENSE
 └── README.md
 ```
 
----
+## 许可证
 
-## 常见问题排查
-
-1. **重启 Visio 后看不到“一键导出”选项卡**
-   - 在 Visio 中打开 `文件 -> 选项 -> 加载项`，底部“管理”选择 `COM 加载项` → 点击“转到”，确认勾选了 **“Visio 一键导出”**。
-   - 若曾因异常被 Visio 禁用，可重新运行一次 `scripts\install.ps1` 将 `LoadBehavior` 恢复为 `3` 后重启 Visio。
-   - 查看 `%LOCALAPPDATA%\VisioQuickExport\addin.log` 可定位加载或运行期日志。
-2. **导出高分辨率图片时报“错误 920”**
-   - 表示当前图形物理尺寸 × DPI 超过了 Visio 栅格渲染引擎的像素上限。请点击 **“导出设置”** 将分辨率调低（例如从 `600` 改为 `300` DPI），或框选更小的区域后重试。
-3. **选区导出提示“剪贴板被占用”**
-   - 因 Visio 的 `Selection.Export` 原生行为仍会导出整页，本插件在仅导出选区时需通过隐藏临时文档复制粘贴以实现无白边裁剪，过程会短暂借用系统剪贴板（会覆盖原有剪贴板内容，并在被占时自动重试最多 20 次）。若仍失败，请暂时暂停剪贴板历史/同步工具后重试。
-4. **修改按钮文案或图标**
-   - 编辑 `src\ribbon.xml` 后重新运行 `scripts\install.ps1` 即可生效。
+MIT，版权归 gefeiren 所有，详见 [LICENSE](LICENSE)。
