@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui" onLoad="OnRibbonLoad">
+  <ribbon>
+    <tabs>
+      <tab id="tabQuickExport" label="一键导出">
+        <group id="grpQuickExport" label="快速导出">
+          <button id="qxBtnTiff"
+                  label="导出 TIFF"
+                  size="large"
+                  imageMso="FileSaveAs"
+                  onAction="OnExportTiff"
+                  getScreentip="GetTiffScreentip"
+                  getSupertip="GetTiffSupertip" />
+          <button id="qxBtnPng"
+                  label="导出 PNG"
+                  size="large"
+                  imageMso="PictureInsertFromFile"
+                  onAction="OnExportPng"
+                  getScreentip="GetPngScreentip"
+                  getSupertip="GetPngSupertip" />
+          <button id="qxBtnJpg"
+                  label="导出 JPG"
+                  size="large"
+                  imageMso="PictureBrightnessGallery"
+                  onAction="OnExportJpg"
+                  getScreentip="GetJpgScreentip"
+                  getSupertip="GetJpgSupertip" />
+        </group>
+        <group id="grpExportConfig" label="路径与设置">
+          <button id="qxBtnSettings"
+                  label="导出设置"
+                  size="large"
+                  imageMso="PropertySheet"
+                  onAction="OnOpenSettings"
+                  screentip="导出路径与画质设置"
+                  getSupertip="GetSettingsSupertip" />
+          <button id="qxBtnOpenFolder"
+                  label="打开目录"
+                  size="large"
+                  imageMso="FileOpen"
+                  onAction="OnOpenFolder"
+                  screentip="打开当前导出目录"
+                  getSupertip="GetOpenFolderSupertip" />
+        </group>
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>
